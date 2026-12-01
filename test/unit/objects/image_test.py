@@ -152,12 +152,14 @@ class ImageTest(ClientBaseCase):
                     image.image_sharing.shared_by.source_image_label, expected
                 )
 
-                with self.mock_get({
-                    "data": [image_data],
-                    "page": 1,
-                    "pages": 1,
-                    "results": 1,
-                }):
+                with self.mock_get(
+                    {
+                        "data": [image_data],
+                        "page": 1,
+                        "pages": 1,
+                        "results": 1,
+                    }
+                ):
                     image = self.client.images().first()
 
                 self.assertEqual(
