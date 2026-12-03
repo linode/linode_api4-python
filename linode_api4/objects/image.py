@@ -50,6 +50,7 @@ class ImageSharingSharedBy(JSONObject):
     sharegroup_uuid: Optional[str] = None
     sharegroup_label: Optional[str] = None
     source_image_id: Optional[str] = None
+    source_image_label: Optional[str] = None
 
 
 @dataclass
