@@ -1,8 +1,7 @@
 import json
 from test.unit.fixtures import TestFixtures
 from unittest import TestCase
-
-from mock import patch
+from unittest.mock import patch
 
 from linode_api4 import LinodeClient, MonitorClient
 

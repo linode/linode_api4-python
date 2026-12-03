@@ -1,9 +1,9 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import List, Optional
 
 from linode_api4.errors import UnexpectedResponseError
 from linode_api4.objects.base import Base, JSONObject, Property
-from linode_api4.objects.serializable import StrEnum
 
 
 class Capability(StrEnum):
