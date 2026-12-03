@@ -1,11 +1,12 @@
 from dataclasses import dataclass, field
+from enum import StrEnum
 from typing import Any, Dict, List, Optional, Union
 
 from linode_api4.errors import UnexpectedResponseError
 from linode_api4.objects import Base, DerivedBase, Property, Region
 from linode_api4.objects.base import _flatten_request_body_recursive
 from linode_api4.objects.networking import VPCIPAddress
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 from linode_api4.paginated_list import PaginatedList
 from linode_api4.util import drop_null_keys
 

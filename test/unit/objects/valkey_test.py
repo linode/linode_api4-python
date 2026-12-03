@@ -1,8 +1,7 @@
 import json
 from datetime import datetime, timedelta
 from test.unit.base import ClientBaseCase, load_json
-
-from mock import patch
+from unittest.mock import patch
 
 from linode_api4 import (
     ApiError,

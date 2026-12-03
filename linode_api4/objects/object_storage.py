@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Optional
 from urllib import parse
 
@@ -13,7 +14,7 @@ from linode_api4.objects import (
     Property,
     Region,
 )
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 from linode_api4.util import drop_null_keys
 
 

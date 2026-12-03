@@ -1,6 +1,6 @@
 import inspect
 from dataclasses import dataclass, fields
-from enum import Enum
+from enum import StrEnum as StdlibStrEnum
 from types import SimpleNamespace
 from typing import (
     Any,
@@ -17,6 +17,9 @@ from typing import (
 )
 
 from linode_api4.objects.filtering import FilterableAttribute
+
+# Preserve the existing import path without maintaining a custom implementation.
+StrEnum = StdlibStrEnum
 
 # Wraps the SimpleNamespace class and allows for
 # SQLAlchemy-style filter generation on JSONObjects.
@@ -266,19 +269,3 @@ class JSONObject(metaclass=JSONFilterableMetaclass):
 
     def __len__(self):
         return len(vars(self))
-
-
-class StrEnum(str, Enum):
-    """
-    Used for enums that are of type string, which is necessary
-    for implicit JSON serialization.
-    """
-
-    def __new__(cls, *values):
-        value = str(*values)
-        member = str.__new__(cls, value)
-        member._value_ = value
-        return member
-
-    def __str__(self):
-        return self._value_
