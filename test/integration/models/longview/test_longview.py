@@ -9,6 +9,7 @@ from linode_api4.objects import (
     LongviewClient,
     LongviewPlan,
     LongviewSubscription,
+    LongviewType,
 )
 
 
@@ -74,3 +75,15 @@ def test_get_current_longview_plan(test_linode_client):
         assert "Longview" in lv_plan.label
         assert "hourly" in lv_plan.price.dict
         assert "monthly" in lv_plan.price.dict
+
+
+def test_longview_types(test_linode_client):
+    types = test_linode_client.longview.types()
+
+    assert len(types) > 0
+
+    for t in types:
+        assert isinstance(t, LongviewType)
+
+        for p in LongviewType.properties:
+            assert getattr(t, p) is not None, f"{t.id}: missing {p}"

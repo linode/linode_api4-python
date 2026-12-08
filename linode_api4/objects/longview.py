@@ -1,3 +1,4 @@
+from linode_api4.common import Price, RegionPrice
 from linode_api4.objects import Base, Property
 
 
@@ -52,4 +53,23 @@ class LongviewPlan(Base):
         "label": Property(),
         "clients_included": Property(),
         "price": Property(),
+    }
+
+
+class LongviewType(Base):
+    """
+    Longview types and prices, including any region-specific rates.
+
+    LongviewType can only be retrieved by listing, i.e.:
+        types = client.longview.types()
+
+    API Documentation: https://techdocs.akamai.com/linode-api/reference/get-longview-types
+    """
+
+    properties = {
+        "id": Property(identifier=True),
+        "label": Property(),
+        "price": Property(json_object=Price),
+        "region_prices": Property(json_object=RegionPrice),
+        "transfer": Property(),
     }
