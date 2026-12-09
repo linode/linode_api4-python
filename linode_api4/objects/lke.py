@@ -145,6 +145,18 @@ class LKEClusterControlPlaneACL(JSONObject):
     addresses: Optional[LKEClusterControlPlaneACLAddresses] = None
 
 
+@dataclass
+class LKENodePoolAutoscaler(JSONObject):
+    """
+    LKENodePoolAutoscaler represents the structure of an autoscaler that can be
+    applied to a node pool.
+    """
+
+    enabled: Optional[bool] = None
+    min: Optional[int] = None
+    max: Optional[int] = None
+
+
 class LKENodePoolNode:
     """
     AN LKE Node Pool Node is a helper class that is used to populate the "nodes"
@@ -196,7 +208,7 @@ class LKENodePool(DerivedBase):
         "nodes": Property(
             volatile=True
         ),  # this is formatted in _populate below
-        "autoscaler": Property(mutable=True),
+        "autoscaler": Property(mutable=True, json_object=LKENodePoolAutoscaler),
         "tags": Property(mutable=True, unordered=True),
         "labels": Property(mutable=True),
         "taints": Property(mutable=True),
