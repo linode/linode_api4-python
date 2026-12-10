@@ -550,6 +550,18 @@ class TFAOptionalUser(JSONObject):
     url: Optional[str] = None
 
 
+@dataclass
+class UserLastLogin(JSONObject):
+    """
+    Details on a user's most recent login attempt.
+
+    API Documentation: https://techdocs.akamai.com/linode-api/reference/get-user
+    """
+
+    login_datetime: Optional[str] = None
+    status: Optional[str] = None
+
+
 class User(Base):
     """
     An object representing a single user on this account.
@@ -572,6 +584,9 @@ class User(Base):
         "ssh_keys": Property(),
         "tfa_enabled": Property(),
         "tfa_enforced": Property(),
+        "last_login": Property(json_object=UserLastLogin),
+        "password_created": Property(is_datetime=True),
+        "verified_phone_number": Property(),
     }
 
     @property
