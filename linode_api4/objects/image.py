@@ -1,8 +1,9 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import List, Optional, Union
 
 from linode_api4.objects import Base, Property, Region
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 
 
 class ReplicationStatus(StrEnum):

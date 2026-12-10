@@ -1,9 +1,5 @@
-# Necessary to maintain compatibility with Python < 3.11
-from __future__ import annotations
-
-from builtins import super
 from json import JSONDecodeError
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, Self
 
 from requests import Response
 
@@ -39,7 +35,7 @@ class ApiError(RuntimeError):
         response: Response,
         message: Optional[str] = None,
         disable_formatting: bool = False,
-    ) -> Optional[ApiError]:
+    ) -> Optional[Self]:
         """
         Creates an ApiError object from the given response,
         or None if the response does not contain an error.
@@ -127,7 +123,7 @@ class UnexpectedResponseError(RuntimeError):
         cls,
         message: str,
         response: Response,
-    ) -> Optional[UnexpectedResponseError]:
+    ) -> Optional[Self]:
         """
         Creates an UnexpectedResponseError object from the given response and message.
 
