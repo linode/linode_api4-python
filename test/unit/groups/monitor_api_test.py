@@ -6,6 +6,7 @@ from linode_api4 import PaginatedList
 from linode_api4.objects import (
     AggregateFunction,
     AlertChannel,
+    AlertChannelAlert,
     AlertDefinition,
     AlertDefinitionChannel,
     AlertDefinitionEntity,
@@ -264,7 +265,7 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
         """
         Test retrieval of alerts associated with a specific alert channel.
         Verifies the alert_channel_alerts method returns a paginated list
-        of AlertDefinition objects associated with the channel.
+        of AlertChannelAlert references associated with the channel.
         """
         channel_id = 123
         alerts_url = f"/monitor/alert-channels/{channel_id}/alerts"
@@ -301,13 +302,15 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
             assert len(alerts) == 2
 
             # Verify first alert
-            assert isinstance(alerts[0], AlertDefinition)
+            assert isinstance(alerts[0], AlertChannelAlert)
             assert alerts[0].id == 12345
             assert alerts[0].label == "DBAAS Alert 1"
             assert alerts[0].service_type == "dbaas"
+            assert alerts[0]._type == "alerts-definitions"
+            assert alerts[0].url.endswith("/12345")
 
             # Verify second alert
-            assert isinstance(alerts[1], AlertDefinition)
+            assert isinstance(alerts[1], AlertChannelAlert)
             assert alerts[1].id == 12346
             assert alerts[1].label == "DBAAS Alert 2"
             assert alerts[1].service_type == "dbaas"

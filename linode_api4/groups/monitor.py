@@ -5,6 +5,7 @@ from linode_api4.errors import UnexpectedResponseError
 from linode_api4.groups import Group
 from linode_api4.objects import (
     AlertChannel,
+    AlertChannelAlert,
     AlertDefinition,
     AlertDefinitionEntity,
     AlertScope,
@@ -28,21 +29,6 @@ from linode_api4.objects.monitor import (
 __all__ = [
     "MonitorGroup",
 ]
-
-
-class _AlertChannelAlertDefinition(AlertDefinition):
-    """Build channel alerts with each response item's service parent."""
-
-    @classmethod
-    def make_instance(cls, id, client, parent_id=None, json=None):
-        if parent_id is None and json:
-            parent_id = json.get(cls.parent_id_name)
-        return super().make_instance(
-            id,
-            client,
-            parent_id=parent_id,
-            json=json,
-        )
 
 
 class MonitorGroup(Group):
@@ -501,11 +487,13 @@ class MonitorGroup(Group):
         :param filters: Optional filter expressions to apply to the collection.
                         See :doc:`Filtering Collections</linode_api4/objects/filtering>` for details.
 
-        :returns: A paginated list of alert definitions associated with this channel.
-        :rtype: PaginatedList[AlertDefinition]
+        :returns: A paginated list of alert references associated with this channel.
+                  Use ``client.load(AlertDefinition, alert.id, alert.service_type)``
+                  to retrieve a full definition.
+        :rtype: PaginatedList[AlertChannelAlert]
         """
         return self.client._get_and_filter(
-            _AlertChannelAlertDefinition,
+            AlertChannelAlert,
             *filters,
             endpoint=f"/monitor/alert-channels/{channel_id}/alerts",
         )

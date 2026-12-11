@@ -10,6 +10,7 @@ import pytest
 from linode_api4 import LinodeClient, PaginatedList
 from linode_api4.objects import (
     AlertChannel,
+    AlertChannelAlert,
     AlertDefinition,
     AlertDefinitionEntity,
     ApiError,
@@ -420,13 +421,19 @@ def test_integration_create_get_update_delete_alert_channel(test_linode_client):
             reloaded_channel.label == updated_label
         ), "Channel label was not updated"
 
+        assert created_channel.delete() is True, "Failed to delete channel"
+        deleted_channel_id = created_channel.id
+        created_channel = None
+
+        remaining_ids = [ch.id for ch in client.monitor.alert_channels()]
+        assert deleted_channel_id not in remaining_ids
+
     finally:
         if created_channel:
-            # Clean up: delete the created channel
+            # Best-effort cleanup if an earlier step failed
             try:
                 created_channel.delete()
             except Exception as e:
-                # Log but don't fail if cleanup fails
                 print(
                     f"Warning: Failed to delete channel {created_channel.id}: {e}"
                 )
@@ -455,7 +462,7 @@ def test_integration_alert_channel_alerts(test_linode_client):
     # If there are alerts, verify their structure
     if len(alerts) > 0:
         alert = alerts[0]
-        assert isinstance(alert, AlertDefinition)
+        assert isinstance(alert, AlertChannelAlert)
         assert alert.id is not None
         assert alert.label is not None
         assert alert.service_type is not None

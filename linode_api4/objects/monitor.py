@@ -8,6 +8,7 @@ from linode_api4.objects.serializable import JSONObject, StrEnum
 __all__ = [
     "AggregateFunction",
     "AlertChannel",
+    "AlertChannelAlert",
     "AlertChannelType",
     "AlertDefinition",
     "AlertDefinitionChannel",
@@ -470,6 +471,22 @@ class AlertDefinitionEntity(JSONObject):
 
     id: str = ""
     label: str = ""
+    url: str = ""
+    _type: str = field(default="", metadata={"json_key": "type"})
+
+
+@dataclass
+class AlertChannelAlert(JSONObject):
+    """
+    Represents a reference to an alert definition associated with an alert channel.
+
+    This is a summary, not a full :class:`AlertDefinition`. To retrieve the full
+    definition, use ``client.load(AlertDefinition, alert.id, alert.service_type)``.
+    """
+
+    id: int = 0
+    label: str = ""
+    service_type: str = ""
     url: str = ""
     _type: str = field(default="", metadata={"json_key": "type"})
 
