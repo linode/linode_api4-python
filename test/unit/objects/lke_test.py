@@ -10,7 +10,11 @@ from linode_api4.objects import (
     LKEClusterControlPlaneOptions,
     LKENodePool,
 )
-from linode_api4.objects.lke import LKENodePoolNode, LKENodePoolTaint
+from linode_api4.objects.lke import (
+    LKENodePoolAutoscaler,
+    LKENodePoolNode,
+    LKENodePoolTaint,
+)
 
 
 class LKETest(ClientBaseCase):
@@ -54,12 +58,15 @@ class LKETest(ClientBaseCase):
         assert pool.label == "example-node-pool"
         assert pool.firewall_id == 456
         assert pool.disk_encryption == InstanceDiskEncryptionType.enabled
-
         assert pool.disks is not None
         assert pool.nodes is not None
-        assert pool.autoscaler is not None
-        assert pool.tags is not None
 
+        assert isinstance(pool.autoscaler, LKENodePoolAutoscaler)
+        assert pool.autoscaler.enabled is True
+        assert pool.autoscaler.min == 3
+        assert pool.autoscaler.max == 12
+
+        assert pool.tags is not None
         assert pool.labels.foo == "bar"
         assert pool.labels.bar == "foo"
 
