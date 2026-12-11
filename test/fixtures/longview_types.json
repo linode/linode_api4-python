@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": "longview-3",
+      "label": "Longview Pro 3 pack",
+      "price": {
+        "hourly": 0.03,
+        "monthly": 20
+      },
+      "region_prices": [
+        {
+          "id": "us-east",
+          "hourly": 0.036,
+          "monthly": 24
+        },
+        {
+          "id": "eu-west",
+          "hourly": 0.042,
+          "monthly": 28
+        }
+      ],
+      "transfer": 0
+    }
+  ],
+  "page": 1,
+  "pages": 1,
+  "results": 1
+}
