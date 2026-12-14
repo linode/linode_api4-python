@@ -276,14 +276,14 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
                     "id": 12345,
                     "label": "DBAAS Alert 1",
                     "service_type": "dbaas",
-                    "type": "alerts-definitions",
+                    "type": "system",
                     "url": "/monitor/services/dbaas/alerts-definitions/12345",
                 },
                 {
                     "id": 12346,
                     "label": "DBAAS Alert 2",
                     "service_type": "dbaas",
-                    "type": "alerts-definitions",
+                    "type": "user",
                     "url": "/monitor/services/dbaas/alerts-definitions/12346",
                 },
             ],
@@ -306,7 +306,7 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
             assert alerts[0].id == 12345
             assert alerts[0].label == "DBAAS Alert 1"
             assert alerts[0].service_type == "dbaas"
-            assert alerts[0]._type == "alerts-definitions"
+            assert alerts[0]._type == "system"
             assert alerts[0].url.endswith("/12345")
 
             # Verify second alert
@@ -314,6 +314,7 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
             assert alerts[1].id == 12346
             assert alerts[1].label == "DBAAS Alert 2"
             assert alerts[1].service_type == "dbaas"
+            assert alerts[1]._type == "user"
 
     def test_alert_channel_alerts_preserves_service_type_across_pages(self):
         first_page = {
