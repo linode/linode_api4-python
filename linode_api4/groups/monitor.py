@@ -24,8 +24,8 @@ from linode_api4.objects.monitor import (
     ChannelDetails,
     CustomHTTPSLogsDestinationDetails,
     LogsStreamDetails,
-    WebhookDetails,
     LogsStreamQuota,
+    WebhookDetails,
 )
 
 __all__ = [
