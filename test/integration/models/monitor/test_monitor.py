@@ -206,8 +206,36 @@ def test_my_db_functionality(test_linode_client, test_create_and_test_db):
     assert hasattr(token, "token"), "Response object has no 'token' attribute"
 
 
+@pytest.fixture
+def alert_channel(test_linode_client):
+    """Create an email alert channel for a test and delete it on teardown."""
+    client = test_linode_client
+
+    users = list(client.account.users())
+    if len(users) == 0:
+        pytest.skip("No account users available for creating alert channels")
+
+    channel = client.monitor.channel_create(
+        label=f"{get_test_label()}-channel-{int(time.time())}",
+        channel_type="email",
+        details=ChannelDetails(
+            email=EmailDetails(
+                recipient_type="user",
+                usernames=[users[0].username],
+            )
+        ),
+    )
+
+    yield channel
+
+    assert (
+        send_request_when_resource_available(300, channel.delete) is True
+    ), f"Failed to delete channel {channel.id}"
+
+
 def test_integration_create_get_update_delete_alert_definition(
     test_linode_client,
+    alert_channel,
 ):
     """E2E: create an alert definition, fetch it, update it, then delete it.
 
@@ -249,36 +277,16 @@ def test_integration_create_get_update_delete_alert_definition(
     label = f"{label}-{int(time.time())}"
     description = "E2E alert created by SDK integration test"
 
-    # Get valid users to create an alert channel for the alert definition
-    users = list(client.account.users())
-    if len(users) == 0:
-        pytest.skip("No account users available for creating alert channels")
-
-    # Use the first user for the alert channel
-    usernames = [users[0].username]
-
     created = None
-    created_channel = None
 
     try:
-        # Create a new alert channel for this test
-        created_channel = client.monitor.channel_create(
-            label=f"{get_test_label()}-channel-{int(time.time())}",
-            channel_type="email",
-            details=ChannelDetails(
-                email=EmailDetails(
-                    recipient_type="user",
-                    usernames=usernames,
-                )
-            ),
-        )
         # Create the alert definition using API-compliant top-level fields
         created = client.monitor.create_alert_definition(
             service_type=service_type,
             label=label,
             severity=1,
             description=description,
-            channel_ids=[created_channel.id],
+            channel_ids=[alert_channel.id],
             rule_criteria=rule_criteria,
             trigger_conditions=trigger_conditions,
         )
@@ -307,16 +315,7 @@ def test_integration_create_get_update_delete_alert_definition(
             delete_alert = client.load(
                 AlertDefinition, created.id, service_type
             )
-            delete_alert.delete()
-        if created_channel:
-            # Clean up the created channel
-            try:
-                created_channel.delete()
-            except Exception as e:
-                # Log but don't fail if cleanup fails
-                print(
-                    f"Warning: Failed to delete channel {created_channel.id}: {e}"
-                )
+            send_request_when_resource_available(300, delete_alert.delete)
 
 
 def test_webhook_channel_crud(test_linode_client):
@@ -527,7 +526,7 @@ def test_integration_alert_channel_alerts(test_linode_client):
         assert alert.service_type is not None
 
 
-def test_integration_clone_alert_definition(test_linode_client):
+def test_integration_clone_alert_definition(test_linode_client, alert_channel):
     """E2E: create a source alert definition, clone it, then delete both."""
     client = test_linode_client
     service_type = "dbaas"
@@ -561,38 +560,16 @@ def test_integration_clone_alert_definition(test_linode_client):
         "trigger_occurrences": 1,
     }
 
-    # Get valid users to create an alert channel
-    users = list(client.account.users())
-    if len(users) == 0:
-        pytest.skip("No account users available for creating alert channels")
-
-    # Use the first user for the alert channel
-    usernames = [users[0].username]
-
     created = None
     cloned_alert = None
-    created_channel = None
 
     try:
-        # Create a new alert channel for this test
-        created_channel = client.monitor.channel_create(
-            label=f"{get_test_label()}-channel-{int(time.time())}",
-            channel_type="email",
-            details=ChannelDetails(
-                email=EmailDetails(
-                    recipient_type="user",
-                    usernames=usernames,
-                )
-            ),
-        )
-        channels = [created_channel]
-
         # Create the source alert definition
         created = client.monitor.create_alert_definition(
             service_type=service_type,
             label=source_label,
             severity=1,
-            channel_ids=[channels[0].id],
+            channel_ids=[alert_channel.id],
             rule_criteria=rule_criteria,
             trigger_conditions=trigger_conditions,
         )
@@ -635,24 +612,19 @@ def test_integration_clone_alert_definition(test_linode_client):
         )
 
     finally:
-        if cloned_alert:
-            delete_clone_alert = client.load(
-                AlertDefinition, cloned_alert.id, service_type
-            )
-            delete_clone_alert.delete()
-
-        if created:
-            delete_source_alert = client.load(
-                AlertDefinition, created.id, service_type
-            )
-            delete_source_alert.delete()
-
-        if created_channel:
-            # Clean up the created channel
-            try:
-                created_channel.delete()
-            except Exception as e:
-                # Log but don't fail if cleanup fails
-                print(
-                    f"Warning: Failed to delete channel {created_channel.id}: {e}"
+        try:
+            if cloned_alert:
+                delete_clone_alert = client.load(
+                    AlertDefinition, cloned_alert.id, service_type
+                )
+                send_request_when_resource_available(
+                    300, delete_clone_alert.delete
+                )
+        finally:
+            if created:
+                delete_source_alert = client.load(
+                    AlertDefinition, created.id, service_type
+                )
+                send_request_when_resource_available(
+                    300, delete_source_alert.delete
                 )

@@ -9,7 +9,6 @@ __all__ = [
     "AggregateFunction",
     "AlertChannel",
     "AlertChannelAlert",
-    "AlertChannelType",
     "AlertDefinition",
     "AlertDefinitionChannel",
     "AlertDefinitionEntity",
@@ -424,9 +423,9 @@ class AlertType(StrEnum):
       - system: Alerts that originate from the system (built-in or platform-managed).
       - user: Alerts created and managed by users (custom alerts).
 
-    The API uses this value in the `type` field of alert-definition responses.
-    This enum can be used to compare or validate the `type` value when
-    processing alert definitions.
+    The API uses this value in the `type` field of alert-definition and
+    alert-channel responses. This enum can be used to compare or validate
+    the `type` value when processing either.
     """
 
     system = "system"
@@ -441,13 +440,6 @@ class AlertScope(StrEnum):
     entity = "entity"
     region = "region"
     account = "account"
-
-
-class AlertChannelType(StrEnum):
-    """Type values for alert channels."""
-
-    system = "system"
-    user = "user"
 
 
 @dataclass
