@@ -1,4 +1,4 @@
-from typing import Any, Optional, Union
+from typing import Any, Dict, Optional, Union
 
 from linode_api4 import PaginatedList
 from linode_api4.errors import UnexpectedResponseError
@@ -24,6 +24,7 @@ from linode_api4.objects.monitor import (
     ChannelDetails,
     CustomHTTPSLogsDestinationDetails,
     LogsStreamDetails,
+    WebhookDetails,
 )
 
 __all__ = [
@@ -198,8 +199,8 @@ class MonitorGroup(Group):
         List alert channels for the authenticated account.
 
         Returns a paginated collection of :class:`AlertChannel` objects which
-        describe destinations for alert notifications (for example: email
-        lists, webhooks, PagerDuty, Slack, etc.). By default this method
+        describe destinations for alert notifications (``email`` or
+        ``webhook``). By default this method
         returns all channels visible to the authenticated account; you can
         supply optional filter expressions to restrict the results.
 
@@ -436,13 +437,13 @@ class MonitorGroup(Group):
 
         An alert channel defines a notification destination (for example: an
         email list) that can be associated with one or more alert definitions.
-        Currently only ``email`` is supported as a ``channel_type``.
+        The supported ``channel_type`` values are ``email`` and ``webhook``.
 
         API Documentation: https://techdocs.akamai.com/linode-api/reference/post-notification-channel
 
         :param label: Human-readable name for the new alert channel.
         :type label: str
-        :param channel_type: The type of notification channel (e.g. ``"email"``).
+        :param channel_type: The notification channel type (``"email"`` or ``"webhook"``).
         :type channel_type: str
         :param details: Notification-type-specific configuration.
         :type details: ChannelDetails
@@ -471,6 +472,31 @@ class MonitorGroup(Group):
             )
 
         return AlertChannel(self.client, result["id"], result)
+
+    def verify_webhook(
+        self, webhook: Union[WebhookDetails, Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """
+        Verify that a webhook configuration can receive alert notifications.
+
+        API Documentation: https://techdocs.akamai.com/linode-api/reference/verify-notification-channel
+
+        :param webhook: The webhook configuration to verify.
+        :type webhook: WebhookDetails or dict
+
+        :returns: The API response containing the verification result.
+        :rtype: dict
+        """
+        params = {
+            "webhook": (
+                webhook.dict if isinstance(webhook, WebhookDetails) else webhook
+            )
+        }
+
+        return self.client.post(
+            "/monitor/alert-channels/verify",
+            data=params,
+        )
 
     def alert_channel_alerts(self, channel_id: int, *filters) -> PaginatedList:
         """

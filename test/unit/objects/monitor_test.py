@@ -19,6 +19,7 @@ from linode_api4.objects.monitor import (
     LogsDestinationDetailsBase,
     LogsStreamDetails,
     LogsStreamType,
+    WebhookDetails,
 )
 
 
@@ -259,6 +260,43 @@ class MonitorTest(ClientBaseCase):
 
             self.assertEqual(m_delete.call_url, channel_url)
             self.assertTrue(result)
+
+    def test_get_webhook_channel(self):
+        channel_id = 888
+        channel_url = f"/monitor/alert-channels/{channel_id}"
+        response = {
+            "id": channel_id,
+            "label": "python-sdk-webhook-change",
+            "type": "user",
+            "channel_type": "webhook",
+            "details": {
+                "webhook": {
+                    "endpoint_url": "https://example.com/webhook",
+                    "authentication": {"type": "none"},
+                    "data_compression": "none",
+                    "custom_headers": [{"name": "X-Trace-ID", "value": "1234"}],
+                }
+            },
+        }
+
+        with self.mock_get(response) as mock_get:
+            channel = self.client.load(AlertChannel, channel_id)
+
+            self.assertEqual(mock_get.call_url, channel_url)
+            self.assertEqual(channel.channel_type, "webhook")
+            self.assertIsInstance(channel.details.webhook, WebhookDetails)
+            self.assertEqual(
+                channel.details.webhook.endpoint_url,
+                "https://example.com/webhook",
+            )
+            self.assertEqual(
+                channel.details.webhook.authentication.type,
+                "none",
+            )
+            self.assertEqual(
+                channel.details.webhook.custom_headers[0].name,
+                "X-Trace-ID",
+            )
 
 
 class LogsDestinationTest(ClientBaseCase):

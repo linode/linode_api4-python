@@ -12,7 +12,14 @@ from linode_api4.objects import (
     AlertDefinitionEntity,
     EntityMetricOptions,
 )
-from linode_api4.objects.monitor import ChannelDetails, EmailDetails
+from linode_api4.objects.monitor import (
+    BasicAuthenticationDetails,
+    ChannelDetails,
+    CustomHeader,
+    DestinationAuthentication,
+    EmailDetails,
+    WebhookDetails,
+)
 
 
 class MonitorAPITest(MonitorClientBaseCase):
@@ -423,3 +430,113 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
             }
             assert mock_post.call_data["channel_ids"] == [1, 2]
             assert mock_post.call_data["group_by"] == ["entity_id"]
+
+    def test_create_webhook_channel(self):
+        create_url = "/monitor/alert-channels"
+        channel_id = 888
+        response = {
+            "id": channel_id,
+            "label": "python-sdk-webhook-change",
+            "type": "user",
+            "channel_type": "webhook",
+            "details": {
+                "webhook": {
+                    "endpoint_url": "https://example.com/webhook",
+                    "authentication": {"type": "none"},
+                    "data_compression": "none",
+                    "custom_headers": [{"name": "X-Trace-ID", "value": "1234"}],
+                }
+            },
+        }
+
+        with self.mock_post(response) as mock_post:
+            channel = self.client.monitor.channel_create(
+                label="python-sdk-webhook-change",
+                channel_type="webhook",
+                details=ChannelDetails(
+                    webhook=WebhookDetails(
+                        endpoint_url="https://example.com/webhook",
+                        authentication=DestinationAuthentication(type="none"),
+                        data_compression="none",
+                        custom_headers=[
+                            CustomHeader(name="X-Trace-ID", value="1234")
+                        ],
+                    )
+                ),
+            )
+
+            assert mock_post.call_url == create_url
+            assert mock_post.call_data == {
+                "label": "python-sdk-webhook-change",
+                "channel_type": "webhook",
+                "details": response["details"],
+            }
+            assert isinstance(channel, AlertChannel)
+            assert channel.channel_type == "webhook"
+
+    def test_verify_webhook_channel(self):
+        webhook = WebhookDetails(
+            endpoint_url="https://example.com/webhook",
+            authentication=DestinationAuthentication(
+                type="basic",
+                details=BasicAuthenticationDetails(
+                    basic_authentication_user="testuser",
+                    basic_authentication_password="testpass",
+                ),
+            ),
+            data_compression="gzip",
+        )
+
+        api_response = {"webhook": {"http_status": 200, "response": "OK"}}
+
+        with self.mock_post(api_response) as mock_post:
+            result = self.client.monitor.verify_webhook(webhook)
+
+            assert mock_post.call_url == "/monitor/alert-channels/verify"
+            assert mock_post.call_data == {"webhook": webhook.dict}
+            assert result == api_response
+
+        webhook_data = webhook.dict
+        with self.mock_post(api_response) as mock_post:
+            result = self.client.monitor.verify_webhook(webhook_data)
+
+            assert mock_post.call_url == "/monitor/alert-channels/verify"
+            assert mock_post.call_data == {"webhook": webhook_data}
+            assert result == api_response
+
+    def test_update_webhook_channel(self):
+        channel_id = 123
+        channel_url = f"/monitor/alert-channels/{channel_id}"
+        response = {
+            "id": channel_id,
+            "label": "python-sdk-webhook-change",
+            "type": "user",
+            "channel_type": "webhook",
+            "details": {
+                "webhook": {
+                    "endpoint_url": "https://example.com/webhook",
+                    "authentication": {"type": "none"},
+                    "data_compression": "none",
+                }
+            },
+        }
+        channel = AlertChannel(self.client, channel_id, response)
+        updated_response = {**response, "label": "webhook-updated"}
+
+        with self.mock_put(updated_response) as mock_put:
+            channel.label = "webhook-updated"
+            assert channel.save() is True
+
+            assert mock_put.call_url == channel_url
+            assert mock_put.call_data["label"] == "webhook-updated"
+            assert channel.channel_type == "webhook"
+
+    def test_delete_webhook_channel(self):
+        channel_id = 123
+        channel = AlertChannel(self.client, channel_id, {"id": channel_id})
+
+        with self.mock_delete() as mock_delete:
+            assert channel.delete() is True
+            assert (
+                mock_delete.call_url == f"/monitor/alert-channels/{channel_id}"
+            )

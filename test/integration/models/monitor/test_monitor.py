@@ -22,7 +22,10 @@ from linode_api4.objects import (
 from linode_api4.objects.monitor import (
     AlertStatus,
     ChannelDetails,
+    CustomHeader,
+    DestinationAuthentication,
     EmailDetails,
+    WebhookDetails,
 )
 
 
@@ -314,6 +317,62 @@ def test_integration_create_get_update_delete_alert_definition(
                 print(
                     f"Warning: Failed to delete channel {created_channel.id}: {e}"
                 )
+
+
+def test_webhook_channel_crud(test_linode_client):
+    """E2E: create, fetch, update, verify, and delete a webhook channel."""
+    client = test_linode_client
+    label = f"python-sdk-webhook-change-{get_test_label()}"
+    created_webhook = None
+
+    try:
+        created_webhook = client.monitor.channel_create(
+            label=label,
+            channel_type="webhook",
+            details=ChannelDetails(
+                webhook=WebhookDetails(
+                    endpoint_url="https://httpbin.org/post",
+                    authentication=DestinationAuthentication(type="none"),
+                    data_compression="none",
+                    custom_headers=[
+                        CustomHeader(name="x-trace-id", value="1234"),
+                    ],
+                )
+            ),
+        )
+
+        assert isinstance(created_webhook, AlertChannel)
+        assert created_webhook.id is not None
+        assert created_webhook.label == label
+        assert created_webhook.channel_type == "webhook"
+        assert created_webhook.details.webhook.authentication.type == "none"
+
+        channels = list(client.monitor.alert_channels())
+        found_channel = next(
+            (
+                channel
+                for channel in channels
+                if channel.id == created_webhook.id
+            ),
+            None,
+        )
+        assert found_channel is not None
+        assert found_channel.channel_type == "webhook"
+
+        updated_label = f"{label}-updated"
+        created_webhook.label = updated_label
+        assert created_webhook.save() is True
+
+        reloaded_webhook = client.load(AlertChannel, created_webhook.id)
+        assert reloaded_webhook.label == updated_label
+
+        verification = client.monitor.verify_webhook(
+            created_webhook.details.webhook
+        )
+        assert verification["webhook"]["http_status"] == 200
+    finally:
+        if created_webhook:
+            created_webhook.delete()
 
 
 def test_alert_definition_entities(test_linode_client):
