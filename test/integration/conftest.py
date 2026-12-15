@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import ed25519
 from requests.exceptions import ConnectionError, RequestException
 
 from linode_api4 import (
+    Capability,
     Instance,
     InterfaceGeneration,
     IPAddress,
@@ -36,7 +37,8 @@ from linode_api4.linode_client import LinodeClient, MonitorClient
 from linode_api4.objects import Capability, Region
 
 ENV_TOKEN_NAME = "LINODE_TOKEN"
-ENV_API_URL_NAME = "LINODE_API_URL"
+ENV_API_URL_NAME = "LINODE_URL"
+ENV_API_VERSION_NAME = "LINODE_API_VERSION"
 ENV_REGION_OVERRIDE = "LINODE_TEST_REGION_OVERRIDE"
 ENV_API_CA_NAME = "LINODE_API_CA"
 RUN_LONG_TESTS = "RUN_LONG_TESTS"
@@ -57,7 +59,9 @@ def get_token():
 
 
 def get_api_url():
-    return os.environ.get(ENV_API_URL_NAME, "https://api.linode.com/v4beta")
+    api_url = os.environ.get(ENV_API_URL_NAME, "https://api.linode.com")
+    api_version = os.environ.get(ENV_API_VERSION_NAME, "v4beta")
+    return f"{api_url.rstrip('/')}/{api_version}"
 
 
 def get_regions(
@@ -847,6 +851,72 @@ def test_monitor_client(get_monitor_token_for_db_entities):
     return client, entity_ids
 
 
+def get_alert_channels_list(test_linode_client):
+    channels = list(test_linode_client.monitor.alert_channels())
+    if len(channels) == 0:
+        pytest.fail(
+            "No alert channels available for testing. Please create an alert channel and try again."
+        )
+
+    return channels
+
+
+@pytest.fixture(scope="session")
+def create_alert_service_definition(test_linode_client):
+    rule_criteria = {
+        "rules": [
+            {
+                "aggregate_function": "min",
+                "dimension_filters": [
+                    {
+                        "dimension_label": "node_type",
+                        "label": "Node Type",
+                        "operator": "eq",
+                        "value": "primary",
+                    }
+                ],
+                "label": "Memory Usage",
+                "metric": "memory_usage",
+                "operator": "eq",
+                "threshold": 95,
+                "unit": "percent",
+            }
+        ]
+    }
+    trigger_conditions = {
+        "criteria_condition": "ALL",
+        "evaluation_period_seconds": 300,
+        "polling_interval_seconds": 900,
+        "trigger_occurrences": 3,
+    }
+    alert = test_linode_client.monitor.create_alert_definition(
+        service_type="dbaas",
+        label=get_test_label() + "-service-definition",
+        severity=1,
+        description="description",
+        channel_ids=[get_alert_channels_list(test_linode_client)[0].id],
+        rule_criteria=rule_criteria,
+        trigger_conditions=trigger_conditions,
+    )
+
+    yield alert
+
+    alert.delete()
+
+
+def get_system_alerts(client: LinodeClient):
+    alerts = client.monitor.alert_definitions()
+    system_alerts = []
+    for alert in alerts.lists[0]:
+        if alert.type == "system":
+            system_alerts.append(alert)
+    if len(system_alerts) == 0:
+        raise Exception(
+            "No system alert definitions found. Cannot run tests dependent on system alert definitions."
+        )
+    return system_alerts
+
+
 @pytest.fixture
 def create_reserved_ip(test_linode_client):
     client = test_linode_client
@@ -894,3 +964,49 @@ def create_reserved_ip_assigned(test_linode_client, create_linode):
         IPAddress.address == reserved_ip.address
     ):
         address[0].delete()
+
+
+@pytest.fixture
+def create_nat_gateway(request, test_linode_client):
+    client = test_linode_client
+    label = "nat-gateway-" + get_test_label(length=8)
+    autoscaling = getattr(request, "param", True)
+    region = get_region(
+        client,
+        {
+            Capability.firewall,
+            Capability.linodes,
+            Capability.linode_interfaces,
+            Capability.natgateway,
+            Capability.vpcs,
+            Capability.vpc_dual_stack,
+            Capability.vpc_ipv6_stack,
+        },
+    )
+
+    gateway = client.networking.natgateway_create(
+        label=label,
+        region=region,
+        use_autoscaling=autoscaling,
+    )
+
+    yield gateway
+
+    gateway.delete()
+
+
+@pytest.fixture
+def create_nat_vpc(test_linode_client, create_nat_gateway):
+    client = test_linode_client
+    gateway = create_nat_gateway
+    label = get_test_label(length=10)
+
+    vpc = client.vpcs.create(
+        label=label,
+        region=gateway.region,
+        description="test NAT Gateway VPC",
+        ipv6=[{"range": "auto"}],
+    )
+    yield vpc
+
+    vpc.delete()
