@@ -155,6 +155,9 @@ def test_add_get_update_revoke_image_to_share_group(
         add_image_response[0].image_sharing.shared_by.source_image_id
         == create_image_id
     )
+    assert (
+        "sharing-image" in add_image_response[0].image_sharing.shared_by.source_image_label
+    )
 
     get_response = share_group.get_image_shares()
     assert 0 < len(get_response)
@@ -166,6 +169,9 @@ def test_add_get_update_revoke_image_to_share_group(
         == create_image_id
     )
     assert get_response[0].description == ""
+    assert (
+        "sharing-image" in get_response[0].image_sharing.shared_by.source_image_label
+    )
 
     update_response = share_group.update_image_share(
         ImageShareGroupImageToUpdate(
