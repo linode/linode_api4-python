@@ -199,8 +199,8 @@ class MonitorGroup(Group):
         List alert channels for the authenticated account.
 
         Returns a paginated collection of :class:`AlertChannel` objects which
-        describe destinations for alert notifications (for example: email
-        lists, webhooks, PagerDuty, Slack, etc.). By default this method
+        describe destinations for alert notifications (``email`` or
+        ``webhook``). By default this method
         returns all channels visible to the authenticated account; you can
         supply optional filter expressions to restrict the results.
 

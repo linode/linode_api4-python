@@ -616,7 +616,7 @@ class AlertChannel(Base):
     """
     Represents an alert channel used to deliver notifications when alerts
     fire. Alert channels define a destination and configuration for
-    notifications (for example: email lists, webhooks, Slack, etc.).
+    notifications (``email`` or ``webhook``).
 
     API Documentation:
         List/Get: https://techdocs.akamai.com/linode-api/reference/get-notification-channel
