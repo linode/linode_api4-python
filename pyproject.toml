@@ -42,7 +42,6 @@ test-shared = [
 ]
 unit-test = [
     "linode_api4[test-shared]",
-    "mock>=5.0.0",
 ]
 int-test = [
     "linode_api4[test-shared]",
@@ -95,6 +94,28 @@ in-place = true
 recursive = true
 remove-all-unused-imports = true
 remove-duplicate-keys = false
+
+[tool.pylint.main]
+py-version = "3.11"
+
+[tool.pylint."messages control"]
+disable = [
+    "C",
+    "I",
+    "R",
+    "W",
+]
+enable = [
+    "bad-indentation",
+    "unused-variable",
+]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint.reports]
+reports = false
+score = true
 
 [tool.pytest.ini_options]
 testpaths = ["test"]

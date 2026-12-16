@@ -2,8 +2,7 @@ import json
 from dataclasses import fields
 from datetime import datetime, timedelta, timezone
 from test.unit.base import ClientBaseCase, load_json
-
-from mock import patch
+from unittest.mock import patch
 
 from linode_api4 import (
     ApiError,

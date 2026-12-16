@@ -5,7 +5,7 @@ import string
 import warnings
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
+from enum import Enum, StrEnum
 from os import urandom
 from random import randint
 from typing import Any, Dict, List, Optional, Union
@@ -38,7 +38,7 @@ from linode_api4.objects.networking import (
 )
 from linode_api4.objects.nodebalancer import NodeBalancer
 from linode_api4.objects.region import Region
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 from linode_api4.objects.vpc import VPC, VPCSubnet
 from linode_api4.paginated_list import PaginatedList
 from linode_api4.util import (
