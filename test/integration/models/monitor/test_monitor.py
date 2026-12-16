@@ -228,9 +228,8 @@ def alert_channel(test_linode_client):
 
     yield channel
 
-    assert (
-        send_request_when_resource_available(300, channel.delete) is True
-    ), f"Failed to delete channel {channel.id}"
+    deleted = send_request_when_resource_available(300, channel.delete)
+    assert deleted is True, f"Failed to delete channel {channel.id}"
 
 
 def test_integration_create_get_update_delete_alert_definition(
@@ -360,7 +359,8 @@ def test_webhook_channel_crud(test_linode_client):
 
         updated_label = f"{label}-updated"
         created_webhook.label = updated_label
-        assert created_webhook.save() is True
+        saved = created_webhook.save()
+        assert saved is True
 
         reloaded_webhook = client.load(AlertChannel, created_webhook.id)
         assert reloaded_webhook.label == updated_label
@@ -479,7 +479,8 @@ def test_integration_create_get_update_delete_alert_channel(test_linode_client):
             reloaded_channel.label == updated_label
         ), "Channel label was not updated"
 
-        assert created_channel.delete() is True, "Failed to delete channel"
+        deleted = created_channel.delete()
+        assert deleted is True, "Failed to delete channel"
         deleted_channel_id = created_channel.id
         created_channel = None
 

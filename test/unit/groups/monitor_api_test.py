@@ -525,7 +525,8 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
 
         with self.mock_put(updated_response) as mock_put:
             channel.label = "webhook-updated"
-            assert channel.save() is True
+            saved = channel.save()
+            assert saved is True
 
             assert mock_put.call_url == channel_url
             assert mock_put.call_data["label"] == "webhook-updated"
@@ -536,7 +537,8 @@ class MonitorAlertDefinitionsTest(ClientBaseCase):
         channel = AlertChannel(self.client, channel_id, {"id": channel_id})
 
         with self.mock_delete() as mock_delete:
-            assert channel.delete() is True
+            deleted = channel.delete()
+            assert deleted is True
             assert (
                 mock_delete.call_url == f"/monitor/alert-channels/{channel_id}"
             )
