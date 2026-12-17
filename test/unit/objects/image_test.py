@@ -132,3 +132,36 @@ class ImageTest(ClientBaseCase):
                 m.call_data,
                 {"regions": ["us-east", "us-west"]},
             )
+
+    def test_shared_image_source_label(self):
+        for shared_by, expected in (
+            ({"source_image_label": "original-image"}, "original-image"),
+            ({"source_image_label": None}, None),
+            ({}, None),
+        ):
+            with self.subTest(shared_by=shared_by):
+                image_data = {
+                    "id": "shared/1",
+                    "image_sharing": {"shared_by": shared_by},
+                }
+
+                with self.mock_get(image_data):
+                    image = self.client.load(Image, "shared/1")
+
+                self.assertEqual(
+                    image.image_sharing.shared_by.source_image_label, expected
+                )
+
+                with self.mock_get(
+                    {
+                        "data": [image_data],
+                        "page": 1,
+                        "pages": 1,
+                        "results": 1,
+                    }
+                ):
+                    image = self.client.images().first()
+
+                self.assertEqual(
+                    image.image_sharing.shared_by.source_image_label, expected
+                )
