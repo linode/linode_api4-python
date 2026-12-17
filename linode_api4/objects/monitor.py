@@ -9,18 +9,22 @@ from linode_api4.objects.serializable import JSONObject
 __all__ = [
     "AggregateFunction",
     "AlertChannel",
+    "AlertChannelAlert",
     "AlertDefinition",
     "AlertDefinitionChannel",
     "AlertDefinitionEntity",
     "AlertEntities",
     "AlertScope",
     "AlertType",
+    "ChannelDetails",
+    "EmailDetails",
     "MonitorDashboard",
     "MonitorMetricsDefinition",
     "MonitorService",
     "MonitorServiceToken",
     "RuleCriteria",
     "TriggerConditions",
+    "WebhookDetails",
     "AkamaiObjectStorageLogsDestinationDetails",
     "AuthenticationType",
     "BasicAuthenticationDetails",
@@ -420,9 +424,9 @@ class AlertType(StrEnum):
       - system: Alerts that originate from the system (built-in or platform-managed).
       - user: Alerts created and managed by users (custom alerts).
 
-    The API uses this value in the `type` field of alert-definition responses.
-    This enum can be used to compare or validate the `type` value when
-    processing alert definitions.
+    The API uses this value in the `type` field of alert-definition and
+    alert-channel responses. This enum can be used to compare or validate
+    the `type` value when processing either.
     """
 
     system = "system"
@@ -462,6 +466,22 @@ class AlertDefinitionEntity(JSONObject):
 
     id: str = ""
     label: str = ""
+    url: str = ""
+    _type: str = field(default="", metadata={"json_key": "type"})
+
+
+@dataclass
+class AlertChannelAlert(JSONObject):
+    """
+    Represents a reference to an alert definition associated with an alert channel.
+
+    This is a summary, not a full :class:`AlertDefinition`. To retrieve the full
+    definition, use ``client.load(AlertDefinition, alert.id, alert.service_type)``.
+    """
+
+    id: int = 0
+    label: str = ""
+    service_type: str = ""
     url: str = ""
     _type: str = field(default="", metadata={"json_key": "type"})
 
@@ -506,71 +526,6 @@ class AlertDefinition(DerivedBase):
 
 
 @dataclass
-class EmailDetails(JSONObject):
-    """
-    Represents email-specific details for an alert channel.
-    """
-
-    usernames: Optional[List[str]] = None
-    recipient_type: Optional[str] = None
-
-
-@dataclass
-class ChannelDetails(JSONObject):
-    """
-    Represents the details block for an AlertChannel, which varies by channel type.
-    """
-
-    email: Optional[EmailDetails] = None
-
-
-@dataclass
-class AlertInfo(JSONObject):
-    """
-    Represents a reference to alerts associated with an alert channel.
-    Fields:
-      - url: str - API URL to fetch the alerts for this channel
-      - type: str - Type identifier (e.g., 'alerts-definitions')
-      - alert_count: int - Number of alerts associated with this channel
-    """
-
-    url: str = ""
-    _type: str = field(default="", metadata={"json_key": "type"})
-    alert_count: int = 0
-
-
-class AlertChannel(Base):
-    """
-    Represents an alert channel used to deliver notifications when alerts
-    fire. Alert channels define a destination and configuration for
-    notifications (for example: email lists, webhooks, PagerDuty, Slack, etc.).
-
-    API Documentation: https://techdocs.akamai.com/linode-api/reference/get-notification-channels
-
-    This class maps to the Monitor API's `/monitor/alert-channels` resource
-    and is used by the SDK to list, load, and inspect channels.
-
-    NOTE: Only read operations are supported for AlertChannel at this time.
-    Create, update, and delete (CRUD) operations are not allowed.
-    """
-
-    api_endpoint = "/monitor/alert-channels/{id}"
-
-    properties = {
-        "id": Property(identifier=True),
-        "label": Property(),
-        "type": Property(),
-        "channel_type": Property(),
-        "details": Property(mutable=False, json_object=ChannelDetails),
-        "alerts": Property(mutable=False, json_object=AlertInfo),
-        "created": Property(is_datetime=True),
-        "updated": Property(is_datetime=True),
-        "created_by": Property(),
-        "updated_by": Property(),
-    }
-
-
-@dataclass
 class BasicAuthenticationDetails(JSONObject):
     """
     Includes additional parameters necessary to define basic authentication.
@@ -610,6 +565,92 @@ class ClientCertificateDetails(JSONObject):
     client_certificate: Optional[str] = None
     client_private_key: Optional[str] = None
     tls_hostname: Optional[str] = None
+
+
+@dataclass
+class EmailDetails(JSONObject):
+    """
+    Represents email-specific details for an alert channel.
+    """
+
+    usernames: Optional[List[str]] = None
+    recipient_type: Optional[str] = None
+
+
+@dataclass
+class WebhookDetails(JSONObject):
+    """
+    Represents webhook-specific details for an alert channel.
+
+    Fields:
+      - endpoint_url: The URL where webhook events are sent.
+      - authentication: Authentication configuration for the webhook endpoint.
+      - data_compression: Compression method for webhook payloads ("gzip" or "none").
+      - client_certificate_details: TLS client certificate configuration.
+      - custom_headers: List of custom HTTP headers to include in webhook requests.
+    """
+
+    endpoint_url: Optional[str] = None
+    authentication: Optional[DestinationAuthentication] = None
+    data_compression: Optional[str] = None
+    client_certificate_details: Optional[ClientCertificateDetails] = None
+    custom_headers: Optional[List[CustomHeader]] = None
+
+
+@dataclass
+class ChannelDetails(JSONObject):
+    """
+    Represents the details block for an AlertChannel, which varies by channel type.
+    Supports email and webhook channel details.
+    """
+
+    email: Optional[EmailDetails] = None
+    webhook: Optional[WebhookDetails] = None
+
+
+@dataclass
+class AlertInfo(JSONObject):
+    """
+    Represents a reference to alerts associated with an alert channel.
+    Fields:
+      - url: str - API URL to fetch the alerts for this channel
+      - type: str - Type identifier (e.g., 'alerts-definitions')
+      - alert_count: int - Number of alerts associated with this channel
+    """
+
+    url: str = ""
+    _type: str = field(default="", metadata={"json_key": "type"})
+    alert_count: int = 0
+
+
+class AlertChannel(Base):
+    """
+    Represents an alert channel used to deliver notifications when alerts
+    fire. Alert channels define a destination and configuration for
+    notifications (``email`` or ``webhook``).
+
+    API Documentation:
+        List/Get: https://techdocs.akamai.com/linode-api/reference/get-notification-channel
+        Create:   https://techdocs.akamai.com/linode-api/reference/post-notification-channel
+
+    This class maps to the Monitor API's ``/monitor/alert-channels`` resource
+    and is used by the SDK to list, load, create, and inspect channels.
+    """
+
+    api_endpoint = "/monitor/alert-channels/{id}"
+
+    properties = {
+        "id": Property(identifier=True),
+        "label": Property(mutable=True),
+        "type": Property(),
+        "channel_type": Property(),
+        "details": Property(mutable=True, json_object=ChannelDetails),
+        "alerts": Property(mutable=False, json_object=AlertInfo),
+        "created": Property(is_datetime=True),
+        "updated": Property(is_datetime=True),
+        "created_by": Property(),
+        "updated_by": Property(),
+    }
 
 
 @dataclass
