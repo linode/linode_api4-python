@@ -1,7 +1,6 @@
-from __future__ import annotations
-
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from typing import Optional
 
 import requests
@@ -19,7 +18,7 @@ from linode_api4.objects.longview import LongviewClient, LongviewSubscription
 from linode_api4.objects.networking import Firewall
 from linode_api4.objects.nodebalancer import NodeBalancer
 from linode_api4.objects.profile import PersonalAccessToken
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 from linode_api4.objects.support import SupportTicket
 from linode_api4.objects.volume import Volume
 from linode_api4.objects.vpc import VPC

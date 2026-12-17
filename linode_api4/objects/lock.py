@@ -1,7 +1,8 @@
 from dataclasses import dataclass
+from enum import StrEnum
 
 from linode_api4.objects.base import Base, Property
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 
 __all__ = ["LockType", "LockEntity", "Lock"]
 

@@ -1,11 +1,21 @@
+import json
 from dataclasses import dataclass
+from enum import StrEnum as StdlibStrEnum
 from test.unit.base import ClientBaseCase
 from typing import Optional, Union
 
 from linode_api4 import Base, ExplicitNullValue, JSONObject, Property
+from linode_api4.objects.region import Capability
+from linode_api4.objects.serializable import StrEnum
 
 
 class JSONObjectTest(ClientBaseCase):
+    def test_str_enum_uses_stdlib_implementation(self):
+        assert StrEnum is StdlibStrEnum
+        assert issubclass(Capability, StdlibStrEnum)
+        assert str(Capability.linodes) == "Linodes"
+        assert json.dumps(Capability.linodes) == '"Linodes"'
+
     def test_serialize_optional(self):
         @dataclass
         class Foo(JSONObject):
