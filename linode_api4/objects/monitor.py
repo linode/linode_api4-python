@@ -172,7 +172,7 @@ class AuthenticationType(StrEnum):
 
 class DataCompressionType(StrEnum):
     gzip = "gzip"
-    none = "none"
+    none = "None"
 
 
 class ContentType(StrEnum):

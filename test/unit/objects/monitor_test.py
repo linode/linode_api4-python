@@ -439,7 +439,7 @@ class CustomHTTPSLogsDestinationTest(ClientBaseCase):
             "details": {
                 "endpoint_url": "https://example.com/logs",
                 "authentication": {"type": "none"},
-                "data_compression": "none",
+                "data_compression": "None",
                 "content_type": "application/json",
             },
             "created": "2024-09-01T00:00:00",
@@ -456,7 +456,7 @@ class CustomHTTPSLogsDestinationTest(ClientBaseCase):
                 details=CustomHTTPSLogsDestinationDetails(
                     endpoint_url="https://example.com/logs",
                     authentication=DestinationAuthentication(type="none"),
-                    data_compression="none",
+                    data_compression="None",
                     content_type="application/json",
                 ),
             )
@@ -493,11 +493,8 @@ class TrafficPeakLogsDestinationTest(ClientBaseCase):
             destination.details.authentication,
             TrafficPeakDestinationAuthentication,
         )
-        self.assertEqual(
-            destination.details.authentication.details.basic_authentication_user,
-            "user",
-        )
-        self.assertEqual(destination.details.data_compression, "none")
+        self.assertIsNone(destination.details.authentication.details)
+        self.assertEqual(destination.details.data_compression, "None")
         self.assertEqual(destination.details.content_type, "application/json")
 
     def test_stream_with_traffic_peak_destination(self):
@@ -514,6 +511,11 @@ class TrafficPeakLogsDestinationTest(ClientBaseCase):
         self.assertEqual(
             destination.details.endpoint_url, "https://example.com/"
         )
+        self.assertIsInstance(
+            destination.details.authentication,
+            TrafficPeakDestinationAuthentication,
+        )
+        self.assertIsNone(destination.details.authentication.details)
 
     def test_create_traffic_peak_destination(self):
         """
@@ -532,7 +534,7 @@ class TrafficPeakLogsDestinationTest(ClientBaseCase):
                         "basic_authentication_password": "password",
                     }
                 },
-                "data_compression": "none",
+                "data_compression": "None",
                 "content_type": "application/json",
             },
             "created": "2026-09-01T00:00:00",
@@ -554,7 +556,7 @@ class TrafficPeakLogsDestinationTest(ClientBaseCase):
                             basic_authentication_password="password",
                         ),
                     ),
-                    data_compression="none",
+                    data_compression="None",
                     content_type="application/json",
                 ),
             )
@@ -571,7 +573,7 @@ class TrafficPeakLogsDestinationTest(ClientBaseCase):
                         "basic_authentication_password": "password",
                     },
                 },
-                "data_compression": "none",
+                "data_compression": "None",
                 "content_type": "application/json",
             },
         )

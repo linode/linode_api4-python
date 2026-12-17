@@ -11,12 +11,9 @@
   "details": {
     "endpoint_url": "https://example.com/",
     "authentication": {
-      "details": {
-        "basic_authentication_user": "user",
-        "basic_authentication_password": "password"
-      }
+      "type": "basic"
     },
-    "data_compression": "none",
+    "data_compression": "None",
     "content_type": "application/json"
   }
 }

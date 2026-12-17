@@ -1,3 +1,4 @@
+import logging
 import os
 import urllib.request
 from test.integration.conftest import get_region
@@ -21,6 +22,7 @@ from linode_api4.objects.monitor import (
     BasicAuthenticationDetails,
     LogsDestination,
     LogsStream,
+    LogsStreamDestination,
     LogsStreamQuota,
     LogsStreamStatus,
     TrafficPeakDestinationAuthentication,
@@ -39,8 +41,12 @@ _SKIP_TRAFFIC_PEAK_TESTS = pytest.mark.skipif(
     not in {"yes", "true"},
     reason=f"{_RUN_TRAFFIC_PEAK_TESTS} environment variable must be set to 'yes' or 'true'",
 )
+_TRAFFIC_PEAK_ENDPOINT_URL = os.getenv("TRAFFIC_PEAK_ENDPOINT_URL", "")
+_TRAFFIC_PEAK_USER = os.getenv("TRAFFIC_PEAK_USER", "")
+_TRAFFIC_PEAK_PASSWORD = os.getenv("TRAFFIC_PEAK_PASSWORD", "")
 _STREAM_FIXTURE_CLEANUP_WAIT = 2700
 _STREAM_FIXTURE_PROVISIONING_WAIT = 3600
+logger = logging.getLogger(__name__)
 
 
 @pytest.fixture(scope="session")
@@ -332,23 +338,48 @@ def test_fails_to_create_destination_empty_required_fields(
 
 @pytest.fixture(scope="function")
 def create_traffic_peak_destination(test_linode_client: LinodeClient):
+    config = {
+        "TRAFFIC_PEAK_ENDPOINT_URL": _TRAFFIC_PEAK_ENDPOINT_URL,
+        "TRAFFIC_PEAK_USER": _TRAFFIC_PEAK_USER,
+        "TRAFFIC_PEAK_PASSWORD": _TRAFFIC_PEAK_PASSWORD,
+    }
+    missing = [name for name, value in config.items() if not value.strip()]
+    if missing:
+        pytest.fail(
+            f"Missing TrafficPeak environment variables: {', '.join(missing)}",
+            pytrace=False,
+        )
+
     destination = test_linode_client.monitor.destination_create(
         label=get_test_label(),
         type="traffic_peak",
         details=TrafficPeakLogsDestinationDetails(
-            endpoint_url="https://example.com/",
+            endpoint_url=_TRAFFIC_PEAK_ENDPOINT_URL,
             authentication=TrafficPeakDestinationAuthentication(
                 details=BasicAuthenticationDetails(
-                    basic_authentication_user="user",
-                    basic_authentication_password="password",
+                    basic_authentication_user=_TRAFFIC_PEAK_USER,
+                    basic_authentication_password=_TRAFFIC_PEAK_PASSWORD,
                 )
             ),
-            data_compression="none",
+            data_compression="None",
             content_type="application/json",
         ),
     )
     yield destination
     _delete_destination(test_linode_client, destination)
+
+
+def _assert_traffic_peak_destination(
+    destination: LogsDestination | LogsStreamDestination,
+):
+    assert destination.type == "traffic_peak"
+    assert isinstance(destination.details, TrafficPeakLogsDestinationDetails)
+    assert destination.details.endpoint_url == _TRAFFIC_PEAK_ENDPOINT_URL
+    authentication = destination.details.authentication
+    assert isinstance(authentication, TrafficPeakDestinationAuthentication)
+    assert authentication.details is None
+    assert destination.details.data_compression == "None"
+    assert destination.details.content_type == "application/json"
 
 
 @_SKIP_TRAFFIC_PEAK_TESTS
@@ -365,16 +396,7 @@ def test_create_and_get_traffic_peak_destination(
     )
 
     assert isinstance(destination, LogsDestination)
-    assert destination.type == "traffic_peak"
-    assert isinstance(destination.details, TrafficPeakLogsDestinationDetails)
-    assert destination.details.endpoint_url == "https://example.com/"
-    assert isinstance(
-        destination.details.authentication,
-        TrafficPeakDestinationAuthentication,
-    )
-    assert destination.details.authentication.details is not None
-    assert destination.details.data_compression == "none"
-    assert destination.details.content_type == "application/json"
+    _assert_traffic_peak_destination(destination)
 
 
 @_SKIP_TRAFFIC_PEAK_TESTS
@@ -392,8 +414,9 @@ def test_list_traffic_peak_destinations(
 
     assert isinstance(destinations, PaginatedList)
     assert len(destinations) == 1
-    assert destinations[0].id == create_traffic_peak_destination.id
-    assert destinations[0].type == "traffic_peak"
+    destination = destinations[0]
+    assert destination.id == create_traffic_peak_destination.id
+    _assert_traffic_peak_destination(destination)
 
 
 @pytest.fixture(scope="function")
@@ -422,15 +445,7 @@ def test_create_stream_with_traffic_peak_destination(
     with expected fields.
     """
     stream = test_linode_client.load(LogsStream, create_traffic_peak_stream.id)
-    destination = stream.destinations[0]
-
-    assert destination.type == "traffic_peak"
-    assert isinstance(destination.details, TrafficPeakLogsDestinationDetails)
-    assert destination.details.endpoint_url == "https://example.com/"
-    assert isinstance(
-        destination.details.authentication,
-        TrafficPeakDestinationAuthentication,
-    )
+    _assert_traffic_peak_destination(stream.destinations[0])
 
 
 @pytest.fixture(scope="session")
