@@ -1,9 +1,10 @@
 from dataclasses import dataclass, field
+from enum import StrEnum
 from typing import Any, Dict, List, Optional, Union
 
 from linode_api4.objects import DerivedBase
 from linode_api4.objects.base import Base, Property
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 
 __all__ = [
     "AggregateFunction",
