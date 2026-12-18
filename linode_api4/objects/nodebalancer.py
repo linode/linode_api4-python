@@ -1,3 +1,4 @@
+from enum import StrEnum
 from pathlib import Path
 from urllib import parse
 
@@ -7,7 +8,6 @@ from linode_api4.objects.base import Base, MappedObject, Property
 from linode_api4.objects.dbase import DerivedBase
 from linode_api4.objects.networking import Firewall, IPAddress
 from linode_api4.objects.region import Region
-from linode_api4.objects.serializable import StrEnum
 
 
 class NodeBalancerBackendConnectivity(StrEnum):

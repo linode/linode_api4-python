@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import copy
 import string
-import sys
 import warnings
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
+from enum import Enum, StrEnum
 from os import urandom
 from random import randint
 from typing import Any, Dict, List, Optional, Union
@@ -39,7 +38,7 @@ from linode_api4.objects.networking import (
 )
 from linode_api4.objects.nodebalancer import NodeBalancer
 from linode_api4.objects.region import Region
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 from linode_api4.objects.vpc import VPC, VPCSubnet
 from linode_api4.paginated_list import PaginatedList
 from linode_api4.util import (
@@ -64,6 +63,20 @@ class InstanceDiskEncryptionType(StrEnum):
 
     enabled = "enabled"
     disabled = "disabled"
+
+
+class InstanceCapability(StrEnum):
+    """
+    An enum class that represents the capabilities that a Linode instance
+    can support.
+
+    These capabilities indicate what features are available for a specific Linode.
+    """
+
+    blockstorage_encryption = "Block Storage Encryption"
+    blockstorage_perf_b1 = "Block Storage Performance B1"
+    maintenance_policy = "Maintenance Policy"
+    smtp_enabled = "SMTP Enabled"
 
 
 class Backup(DerivedBase):
@@ -1292,15 +1305,10 @@ class Instance(Base):
 
     @staticmethod
     def generate_root_password():
-        def _func(value):
-            if sys.version_info[0] < 3:
-                value = int(value.encode("hex"), 16)
-            return value
-
         password = "".join(
             [
-                PASSWORD_CHARS[_func(c) % len(PASSWORD_CHARS)]
-                for c in urandom(randint(50, 110))
+                PASSWORD_CHARS[value % len(PASSWORD_CHARS)]
+                for value in urandom(randint(50, 110))
             ]
         )
 

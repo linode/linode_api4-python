@@ -1,10 +1,11 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import List, Optional, Union
 
 from linode_api4.objects.base import Base, Property
 from linode_api4.objects.linode import Instance
 from linode_api4.objects.region import Region
-from linode_api4.objects.serializable import JSONObject, StrEnum
+from linode_api4.objects.serializable import JSONObject
 
 
 class PlacementGroupType(StrEnum):

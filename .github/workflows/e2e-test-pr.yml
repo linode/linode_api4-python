@@ -10,6 +10,14 @@ on:
         options:
           - 'true'
           - 'false'
+      run_traffic_peak_tests:
+        description: 'Set this parameter to "true" to run ACLP logs TrafficPeak destination related test cases'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
       run_db_fork_tests:
         description: 'Set this parameter to "true" to run fork database related test cases'
         required: false
@@ -118,6 +126,10 @@ jobs:
           RUN_DB_FORK_TESTS: ${{ github.event.inputs.run_db_fork_tests }}
           RUN_DB_TESTS: ${{ github.event.inputs.run_db_tests }}
           RUN_ACLP_LOGS_STREAM_TESTS: ${{ github.event.inputs.run_aclp_logs_stream_tests }}
+          RUN_TRAFFIC_PEAK_TESTS: ${{ inputs.run_traffic_peak_tests }}
+          TRAFFIC_PEAK_ENDPOINT_URL: ${{ inputs.run_traffic_peak_tests == 'true' && secrets.TRAFFIC_PEAK_ENDPOINT_URL || '' }}
+          TRAFFIC_PEAK_USER: ${{ inputs.run_traffic_peak_tests == 'true' && secrets.TRAFFIC_PEAK_USER || '' }}
+          TRAFFIC_PEAK_PASSWORD: ${{ inputs.run_traffic_peak_tests == 'true' && secrets.TRAFFIC_PEAK_PASSWORD || '' }}
           TEST_SUITE: ${{ github.event.inputs.test_suite }}
 
       - name: Upload test results
