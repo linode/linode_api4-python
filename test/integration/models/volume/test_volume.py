@@ -77,6 +77,7 @@ def test_get_volume(test_linode_client, test_volume):
     volume = test_linode_client.load(Volume, test_volume.id)
 
     assert volume.id == test_volume.id
+    assert isinstance(volume.io_ready, bool)
 
 
 def test_get_volume_with_encryption(
@@ -135,6 +136,13 @@ def test_attach_volume_to_linode(
     res = retry_sending_request(5, volume.attach, linode.id, backoff=30)
 
     assert res
+
+    def is_volume_io_ready(client, volume_id):
+        return client.load(Volume, volume_id).io_ready
+
+    assert wait_for_condition(
+        3, 120, is_volume_io_ready, test_linode_client, volume.id
+    )
 
 
 def test_detach_volume_to_linode(
