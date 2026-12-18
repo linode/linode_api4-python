@@ -1,0 +1,19 @@
+{
+  "id": 3,
+  "version": 1,
+  "type": "traffic_peak",
+  "label": "traffic-peak-destination",
+  "status": "active",
+  "created_by": "tester",
+  "created": "2026-09-01T00:00:00",
+  "updated_by": "tester",
+  "updated": "2026-09-01T00:00:00",
+  "details": {
+    "endpoint_url": "https://example.com/",
+    "authentication": {
+      "type": "basic"
+    },
+    "data_compression": "None",
+    "content_type": "application/json"
+  }
+}

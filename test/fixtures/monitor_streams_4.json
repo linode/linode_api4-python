@@ -1,0 +1,26 @@
+{
+  "id": 4,
+  "label": "traffic-peak-stream",
+  "type": "audit_logs",
+  "status": "active",
+  "destinations": [
+    {
+      "id": 3,
+      "label": "traffic-peak-destination",
+      "type": "traffic_peak",
+      "details": {
+        "endpoint_url": "https://example.com/",
+        "authentication": {
+          "type": "basic"
+        },
+        "data_compression": "None",
+        "content_type": "application/json"
+      }
+    }
+  ],
+  "created": "2026-09-01T00:00:00",
+  "updated": "2026-09-01T00:00:00",
+  "created_by": "tester",
+  "updated_by": "tester",
+  "version": 1
+}
