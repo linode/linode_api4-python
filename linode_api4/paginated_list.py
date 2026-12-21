@@ -144,37 +144,13 @@ class PaginatedList(object):
         return self.total_items
 
     def _get_slice(self, s):
-        # get range
-        i = s.start if s.start is not None else 0
-        j = s.stop if s.stop is not None else self.total_items
-
-        # we do not support steps outside of 1 yet
         if s.step is not None and s.step != 1:
             raise NotImplementedError(
                 "Only step sizes of 1 are currently supported."
             )
 
-        # if i or j are negative, normalize them
-        if i < 0:
-            i = self.total_items + i
-
-        if j < 0:
-            j = self.total_items + j
-
-        # if i or j are still negative, that's an IndexError
-        if i < 0 or j < 0:
-            raise IndexError("list index out of range")
-
-        # if we're going nowhere or backward, return nothing
-        if j <= i:
-            return []
-
-        result = []
-
-        for c in range(i, j):
-            result.append(self[c])
-
-        return result
+        start, stop, _ = s.indices(len(self))
+        return [self[index] for index in range(start, stop)]
 
     def __setitem__(self, index, value):
         raise AttributeError(
