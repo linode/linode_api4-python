@@ -273,6 +273,30 @@ class InvoiceTest(ClientBaseCase):
         self.assertTrue(user.tfa_enabled)
         self.assertTrue(user.tfa_enforced)
         self.assertIsNotNone(user.ssh_keys)
+        self.assertEqual(user.last_login.login_datetime, "2018-01-01T01:01:01")
+        self.assertEqual(user.last_login.status, "successful")
+        self.assertEqual(user.password_created, datetime(2018, 1, 1, 1, 1, 1))
+        self.assertEqual(user.verified_phone_number, "+5555555555")
+
+    def test_user_without_login_or_password(self):
+        """
+        Tests that a user who hasn't logged in or set a password loads with
+        last_login and password_created as None, as the API returns them
+        """
+        user = User(
+            self.client,
+            "new-user",
+            {
+                "username": "new-user",
+                "last_login": None,
+                "password_created": None,
+                "verified_phone_number": None,
+            },
+        )
+
+        self.assertIsNone(user.last_login)
+        self.assertIsNone(user.password_created)
+        self.assertIsNone(user.verified_phone_number)
 
     def test_user_tfa_enforced_read_only(self):
         for enforced in (True, False):
