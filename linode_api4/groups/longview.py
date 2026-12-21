@@ -4,6 +4,7 @@ from linode_api4.objects import (
     LongviewClient,
     LongviewPlan,
     LongviewSubscription,
+    LongviewType,
 )
 
 
@@ -105,3 +106,21 @@ class LongviewGroup(Group):
         plan.invalidate()
 
         return plan
+
+    def types(self, *filters):
+        """
+        Returns Longview types and prices, including any region-specific rates.
+
+        API Documentation: https://techdocs.akamai.com/linode-api/reference/get-longview-types
+
+        :param filters: Any number of filters to apply to this query.
+                        See :doc:`Filtering Collections</linode_api4/objects/filtering>`
+                        for more details on filtering.
+
+        :returns: A list of Longview Types matching the given filters.
+        :rtype: PaginatedList of LongviewType
+        """
+
+        return self.client._get_and_filter(
+            LongviewType, *filters, endpoint="/longview/types"
+        )
