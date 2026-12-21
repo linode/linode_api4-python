@@ -54,18 +54,18 @@ class PaginationSlicingTest(TestCase):
         """
         self.assertEqual(self.normal_list[:], self.paginated_list[:])
 
-    def test_slice_bad_negative_index(self):
-        """
-        Tests that an IndexError is raised when a bad negative index is given
-        """
-        with self.assertRaises(IndexError):
-            self.paginated_list[:-30]
-
-    def test_slice_bad_index(self):
-        """
-        Tests that out of bounds indexes in slices work
-        """
-        self.assertEqual(self.normal_list[30:], self.paginated_list[30:])
+    def test_slice_out_of_bounds_matches_list(self):
+        for selection in (
+            slice(None, -30),
+            slice(-30, None),
+            slice(None, 30),
+            slice(26, 30),
+            slice(30, None),
+        ):
+            with self.subTest(selection=selection):
+                self.assertEqual(
+                    self.normal_list[selection], self.paginated_list[selection]
+                )
 
     def test_slice_unsupported_step(self):
         """
