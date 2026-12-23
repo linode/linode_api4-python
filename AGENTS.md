@@ -1,5 +1,17 @@
 # Agent Guide
 
+## Priorities
+
+- **Stay within scope.** Solve only the requested problem. Preserve unrelated
+  behavior, keep tests focused, and remove unnecessary changes. Fix unrelated
+  issues only when they block the requested work. Never edit during read-only
+  reviews or diagnoses.
+- **Favor simplicity and maintainability.** Write readable, well-structured
+  code. Reuse existing functionality and avoid unnecessary abstractions,
+  overengineering, and speculative features.
+- **Suggest follow-ups in chat.** For unrelated, non-blocking issues, propose
+  separate PRs or tickets in chat. Do not implement or open them unless asked.
+
 ## Source of Truth
 
 - This is the official synchronous Python SDK for the Linode API. Supported
