@@ -44,7 +44,7 @@ class LKEGroup(Group):
 
     def clusters(self, *filters):
         """
-        Returns a :any:`PaginagtedList` of :any:`LKECluster` objects that belong
+        Returns a :any:`PaginatedList` of :any:`LKECluster` objects that belong
         to this account.
 
         https://techdocs.akamai.com/linode-api/reference/get-lke-clusters

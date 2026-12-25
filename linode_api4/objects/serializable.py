@@ -48,7 +48,7 @@ class JSONObject(metaclass=JSONFilterableMetaclass):
     A simple helper class for serializable API objects.
     This is typically used for nested object values.
 
-    This class act similarly to MappedObject but with explicit
+    This class acts similarly to MappedObject but with explicit
     fields and static typing.
     """
 
@@ -65,7 +65,7 @@ class JSONObject(metaclass=JSONFilterableMetaclass):
     include_none_values: ClassVar[bool] = False
     """
     If true, all None values for this class will be explicitly included in 
-    the serialized output for instance of this class.
+    the serialized output for instances of this class.
     """
 
     always_include: ClassVar[Set[str]] = {}
