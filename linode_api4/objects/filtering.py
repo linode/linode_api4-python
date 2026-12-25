@@ -3,12 +3,12 @@
 
 Collections returned by the :any:`LinodeClient` can be filtered using a
 SQLAlchemy-like syntax.  When calling any "get" method of the :any:`LinodeClient`
-class of one of its groups, any number of filters may be passed in as boolean
+class or one of its groups, any number of filters may be passed in as boolean
 comparisons between attributes of the model returned by the collection.
 
 When filtering on API responses for list endpoints, you will first need
 to import the corresponding object class.
-For example, to filter on instances you must first Import :any:`Instance`::
+For example, to filter on instances you must first import :any:`Instance`::
 
     from linode_api4 import Instance
 

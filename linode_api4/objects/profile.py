@@ -24,7 +24,7 @@ class AuthorizedApp(Base):
 
 class PersonalAccessToken(Base):
     """
-    A Person Access Token associated with a Profile.
+    A Personal Access Token associated with a Profile.
 
     API Documentation: https://techdocs.akamai.com/linode-api/reference/get-personal-access-token
     """
@@ -89,7 +89,7 @@ class Profile(Base):
 
     def enable_tfa(self):
         """
-        Enables TFA for the token's user.  This requies a follow-up request
+        Enables TFA for the token's user.  This requires a follow-up request
         to confirm TFA.  Returns the TFA secret that needs to be confirmed.
 
         API Documentation: https://techdocs.akamai.com/linode-api/reference/post-tfa-enable

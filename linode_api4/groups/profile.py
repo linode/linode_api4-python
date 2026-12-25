@@ -222,7 +222,7 @@ class ProfileGroup(Group):
 
     def tokens(self, *filters):
         """
-        Returns the Person Access Tokens active for this user.
+        Returns the Personal Access Tokens active for this user.
 
         API Documentation: https://techdocs.akamai.com/linode-api/reference/get-personal-access-tokens
 
